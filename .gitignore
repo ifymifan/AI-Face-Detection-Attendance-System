@@ -1,0 +1,4 @@
+attendance.db
+known_faces/
+__pycache__/
+*.py[cod]

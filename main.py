@@ -1,4 +1,3 @@
-
 # ============================================================
 # PROJECT: AI FACE DETECTION & ATTENDANCE SYSTEM
 # FILE: main.py
@@ -29,7 +28,7 @@ DATABASE_FILE = "attendance.db"
 KNOWN_FACES_FOLDER = "known_faces"
 
 FACE_TOLERANCE = 0.48
-PROCESS_SCALE = 0.25
+PROCESS_SCALE = 0.5
 
 os.makedirs(KNOWN_FACES_FOLDER, exist_ok=True)
 
@@ -156,30 +155,42 @@ def enroll_face():
         )
         return
 
-    # Convert current webcam frame to RGB
+    # Use the same processing resolution as recognition for consistent detection
     rgb_frame = cv2.cvtColor(
         current_frame.copy(),
         cv2.COLOR_BGR2RGB
     )
 
+    small_rgb_frame = cv2.resize(
+        rgb_frame,
+        (0, 0),
+        fx=PROCESS_SCALE,
+        fy=PROCESS_SCALE
+    )
+
     # Detect faces
     face_locations = face_recognition.face_locations(
-        rgb_frame,
+        small_rgb_frame,
         model="hog"
     )
 
-    if len(face_locations) != 1:
-
+    if len(face_locations) == 0:
         messagebox.showwarning(
             "Face Detection",
-            "Please make sure exactly one face is visible."
+            "No face detected. Move closer to the camera and ensure one face is clearly visible."
         )
+        return
 
+    if len(face_locations) > 1:
+        messagebox.showwarning(
+            "Face Detection",
+            f"{len(face_locations)} faces detected. Make sure exactly one face is visible."
+        )
         return
 
     # Generate face encoding
     face_encodings = face_recognition.face_encodings(
-        rgb_frame,
+        small_rgb_frame,
         face_locations
     )
 
